@@ -4,6 +4,7 @@ package com.seth.squid.controller;
 import java.util.Scanner;
 
 import com.seth.squid.view.InputIndicator;
+import com.seth.squid.view.Color;
 
 public class AppController {
 	
@@ -42,7 +43,7 @@ public class AppController {
 		while (true) {
 			System.out.print(InputIndicator.MAIN_INP_INDICATOR);
 			String rawInput = scanCL();
-			System.out.println(rawInput);
+			System.out.println(Color.PINK + rawInput + Color.RESET);
 		}
 	}
 }
