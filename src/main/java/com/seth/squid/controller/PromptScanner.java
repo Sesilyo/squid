@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import com.seth.squid.model.ArgToken;
 
 public class PromptScanner {
-	static ArrayList<String> args = new ArrayList();
+	static ArrayList<String> args = new ArrayList<>();
 
 	public PromptScanner() {
 
