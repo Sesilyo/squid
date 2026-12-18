@@ -14,7 +14,6 @@ public class TokenType {
         COMMANDS("--commands", 0, 0),    // *
         CRUMBS("--crumbs", 0, 0);        // *
 
-		private final String verb;
 		private final String flag;
 		private final int 	 minArgs;
 		private final int 	 maxArgs;
@@ -25,8 +24,8 @@ public class TokenType {
 			this.maxArgs = maxArgs;
 		}
 
-		public String getFlag()   { return flag;   }
-		public int    getMinArg() { return minArg; }
-		public int    getMaxArg() { return maxArg; }
+		public String getFlag()   { return flag;    }
+		public int    getMinArg() { return minArgs; }
+		public int    getMaxArg() { return maxArgs; }
 	}
 }
