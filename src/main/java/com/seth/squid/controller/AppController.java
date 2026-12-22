@@ -38,6 +38,7 @@ public class AppController {
 
 		// instantiate token parser component
 		PromptScanner promptScanner = new PromptScanner();
+		Dispatcher dispatcher = new Dispatcher();
 
 		// execution loop
 		while (true) {
@@ -49,6 +50,7 @@ public class AppController {
 				break;
 			}
 			System.out.println(Color.PINK + rawInput + Color.RESET);
+			promptScanner.parse(rawInput).ifPresent(dispatcher::dispatch);
 		}
 	}
 }
