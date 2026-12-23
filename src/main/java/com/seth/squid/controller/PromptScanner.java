@@ -16,7 +16,7 @@ public class PromptScanner {
 
 		String[] tokens = rawInput.trim().split("\\s+");
 		// `List.copyOf` makes an immutable copy, so nobody downstream can modify the arguments
-		List<String> args = List.copyOf(Arrays.asList(tokens).subList(1, token.length));
+		List<String> args = List.copyOf(Arrays.asList(tokens).subList(1, tokens.length));
 
 		// tokens[0]: flag
 		// args: all args
