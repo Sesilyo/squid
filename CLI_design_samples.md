@@ -4,39 +4,40 @@
 
 - **Input indicator**: `30> `
   - `30> <command here>`
-  
-- **Main Header** (current stage in flow):
-  ```text
-  === <current stage> ===
-  ```
 
-- **Menu title** (current stage in flow):
+- **Breadcrumb** (replaces the old main header and menu title)
   ```text
-  +--- <menu title> ---+
+  sqd > Logging > Write
+  30> 
   ```
-  
-- **Breadcrumb**
-  ```text
-  sqd > View > All
-  ```
-  - delimeter between crumbs: ` > `
-  - shown only inside a flow, meaning from a start state to an exit state (*e.g.* writing a log)
-  - hidden at the main prompt, where the only crumb is `Menu`
-  - removed on exit, so the stack returns to `Menu`
-  
-  ```text
-  Menu +- View --
-  ```
-  
-  - in-between crumbs: `+-`
-  - after latest crumb: `--`
-  
-  
-- **Options**
-  - only up to 4 options at a time (option index 0 not included, 0 always reserved as exit)
-  - fourth option is always a `[4] ...`
-  ```text
-  
-  ```
-  
+  - delimiter: ` > `
+  - printed on the line above the input indicator
+  - shown only inside a flow; hidden at the root (`sqd` only)
+
+- **Session controls** (colon prefix, handled before parsing)
+  - `:b` back one step (no-op at the root)
+  - `:q` quit Squid
+
+- **Squid commands** (`--` prefix)
+  - `--commands` list all commands
+  - `--commands curr-flow` list the inputs valid at the current step of a flow
+
 ## Samples
+
+### At the root
+```text
+30> --version
+Squid version alpha
+30> --inti
+Unknown command: --inti
+30> --init
+'--init' expects 1 argument, got 0.
+```
+
+### Going back
+```text
+30> --init log
+sqd > Logging
+30> :b
+30> 
+```
