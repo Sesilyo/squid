@@ -21,7 +21,7 @@ public class Dispatcher {
     }
 
     // checks the argument cound of the valid command
-    private void run(Command command, List<String> args) [
+    private void run(Command command, List<String> args) {
         int count = args.size();
 
         if (count < command.getMinArg() || count > command.getMaxArg()) {
