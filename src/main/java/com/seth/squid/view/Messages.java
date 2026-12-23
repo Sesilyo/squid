@@ -10,6 +10,10 @@ public final class Messages {
         return "Unknown command: " + flag;
     }
 
+    public static String wrongArgCount(String flag, int minArgs, int maxArgs, int got) {
+        return "'" + flag + "' expects " + describeArity(minArgs, maxArgs) + ", got " + got + ".";
+    }
+
     public static String todoRun(String flag) {
         return "TODO: run " + flag;
     }
