@@ -2,7 +2,7 @@
 package com.seth.squid.controller;
 
 import java.util.Arrays;
-import java.util.Lists;
+import java.util.List;
 import java.util.Optional;
 
 import com.seth.squid.model.ParsedInput;
