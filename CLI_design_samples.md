@@ -17,8 +17,12 @@
   
 - **Breadcrumb**
   ```text
-  Menu +- View +- All --
+  Menu > View > All
   ```
+  - delimeter between crumbs: ` > `
+  - shown only inside a flow, meaning from a start state to an exit state (*e.g.* writing a log)
+  - hidden at the main prompt, where the only crumb is `Menu`
+  - removed on exit, so the stack returns to `Menu`
   
   ```text
   Menu +- View --
