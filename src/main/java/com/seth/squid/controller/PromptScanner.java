@@ -1,39 +1,25 @@
 // [FILENAME]: PromptScanner.java
 package com.seth.squid.controller;
 
-import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
 
-import com.seth.squid.model.ArgToken;
+import com.seth.squid.model.ParsedInput;
 
 public class PromptScanner {
-	static ArrayList<String> args = new ArrayList<>();
-
-	public PromptScanner() {
-
-	}
-
-	private void tokenizeArgs(String rawInput) {
-		if (rawInput == null || rawInput.isBlank()) {
-			return;
+	public Optional<ParsedInput> parse(String rawInput) {
+	    // blank input returns an empty `Optional`
+	    if (rawInput == null || rawInput.isBlank()) {
+			return Optional.empty();
 		}
 
-		// Clean out previous loop cycles
-		args.clear();
+		String[] tokens = rawInput.trim().split("\\s+");
+		// `List.copyOf` makes an immutable copy, so nobody downstream can modify the arguments
+		List<String> args = List.copyOf(Arrays.asList(tokens).subList(1, tokens.length));
 
-		String[] initialTokens = rawInput.split("\\s+");
-
-		// checks if tokens
-		for (String token : initialTokens) {
-			switch(token) {
-				case ArgToken.INIT      -> System.out.println("TODO: '--init' accepts only 1 argument.");
-				case ArgToken.SEE       -> System.out.println("TODO: '--see' accepts 3 arguments at max.");
-				case ArgToken.CHECK     -> System.out.println("TODO: '--check' accepts only 1 argument.");
-				case ArgToken.VERSION   -> System.out.println("TODO: '--version' accepts no argument.");
-				case ArgToken.COMMANDS  -> System.out.println("TODO: '--commands' accepts no argument.");
-				case ArgToken.CRUMBS    -> System.out.println("TODO: '--crumbs' accepts no argument.");
-				default                 -> System.out.println("TODO: unknown '" + token +"' token.");
-			}
-		}
-
+		// tokens[0]: flag
+		// args: all args
+		return Optional.of(new ParsedInput(tokens[0], args));
 	}
 }
