@@ -17,7 +17,7 @@
   
 - **Breadcrumb**
   ```text
-  Menu > View > All
+  sqd > View > All
   ```
   - delimeter between crumbs: ` > `
   - shown only inside a flow, meaning from a start state to an exit state (*e.g.* writing a log)
