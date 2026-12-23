@@ -5,6 +5,7 @@ package com.seth.squid.controller;
 import java.util.List;
 
 import com.seth.squid.model.Command;
+import com.seth.squid.view.Messages;
 import com.seth.squid.model.ParsedInput;
 
 public class Dispatcher {
@@ -16,7 +17,8 @@ public class Dispatcher {
                 command -> run(command, input.args()),
 
                 // if empty:
-                () -> System.out.println("Unknown command: " + input.flag())); // returns an `Optional<Command>`
+                () -> System.out.println(Messages.unknownCommand(input.flag())) // returns an `Optional<Command>`
+        );
     }
 
     // checks the argument cound of the valid command
@@ -24,12 +26,11 @@ public class Dispatcher {
         int count = args.size();
 
         if (count < command.getMinArg() || count > command.getMaxArg()) {
-            System.out.println("'" + command.getFlag() + "' expects "
-                    + command.getMinArg() + " to " + command.getMaxArg()
-                    + " argument(s), got " + count + ".");
+            System.out.println(Messages.wrongArgCount(
+                    command.getFlag(), command.getMinArg(), command.getMaxArg(), count));
             return;
         }
 
-        System.out.println("TODO: run " + command.getFlag());
+        System.out.println(Messages.todoRun(command.getFlag()));
     }
 }
