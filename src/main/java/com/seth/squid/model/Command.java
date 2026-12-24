@@ -11,7 +11,7 @@ public enum Command {                                        // (flag, min arg, 
     SHOW("--see", 1, 3),             // Expects min 1 (logs), max 3 (logs + tag + limit)
     CHECK("--check", 1, 1),          // Expects exactly 1 context argument (time, date, datetime)
     VERSION("--version", 0, 0),      // * Requires no further arguments
-    COMMANDS("--commands", 0, 0),    // *
+    COMMANDS("--commands", 0, 1),    // Optional command: curr-flow
     CRUMBS("--crumbs", 0, 0);        // *
 
 
