@@ -14,7 +14,7 @@ public class AppController {
     /*
      * Safely reads a line from standard input
      * 
-     * @return The Raw command entered by user or empty sting is no input
+     * @return the raw line, or null at end of input or on a read error
      */
     private static String scanCL() {
         try {
