@@ -57,3 +57,9 @@ sqd --see logs CODING
 ```text
 sqd --see logs kalApp 5
 ```
+
+## Architecture
+```text
+AppController -> PromptScanner -> ParsedInput -> Dispatcher
+(reads line)     (splits text)    (carrier)      (looks up, validates, routes)
+```
