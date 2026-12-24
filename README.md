@@ -13,7 +13,7 @@ Squid is terminal-based. Use `sqd` as the base command before any operation.
 ### Quick Start
 ```text
 sqd --init log
-sqd --see logs
+sqd --show logs
 sqd --commands
 ```
 
@@ -31,9 +31,9 @@ Always prefix with `sqd`:
 | `--init log` | Initialize a new log entry |
 | `--init tag` | Initialize a new tag |
 | `--init proj` | Initialize a new project |
-| `--see logs` | Print all logs |
-| `--see logs <tag \| project>` | Print all logs under a tag or project |
-| `--see logs <tag \| project> <n>` | Print the last n logs under a tag or project |
+| `--show logs` | Print all logs |
+| `--show logs <tag \| project>` | Print all logs under a tag or project |
+| `--show logs <tag \| project> <n>` | Print the last n logs under a tag or project |
 
 ## Examples
 
@@ -50,12 +50,12 @@ sqd --init log
 
 ### See all logs tagged CODING
 ```text
-sqd --see logs CODING
+sqd --show logs CODING
 ```
 
 ### See last 5 logs under a project
 ```text
-sqd --see logs kalApp 5
+sqd --show logs kalApp 5
 ```
 
 ## Architecture
