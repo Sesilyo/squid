@@ -5,6 +5,7 @@ package com.seth.squid.controller;
 import java.util.List;
 
 import com.seth.squid.model.Command;
+import com.seth.squid.view.Messages;
 import com.seth.squid.model.ParsedInput;
 
 public class Dispatcher {
@@ -12,12 +13,12 @@ public class Dispatcher {
     // `ParsedInput` is a record
     public void dispatch(ParsedInput input) {
         Command.fromFlag(input.flag()).ifPresentOrElse(
-            // if found: passes the matched `command` and the list to `run()`
-            command -> run(command, input.args()),
+                // if found: passes the matched `command` and the list to `run()`
+                command -> run(command, input.args()),
 
-            // if empty:
-            ()      -> System.out.println("Unknown command: " + input.flag())
-        );  // returns an `Optional<Command>`
+                // if empty:
+                () -> System.out.println(Messages.unknownCommand(input.flag())) // returns an `Optional<Command>`
+        );
     }
 
     // checks the argument cound of the valid command
@@ -25,12 +26,11 @@ public class Dispatcher {
         int count = args.size();
 
         if (count < command.getMinArg() || count > command.getMaxArg()) {
-            System.out.println("'" + command.getFlag() + "' expects "
-                + command.getMinArg() + " to " + command.getMaxArg()
-                + " argument(s), got " + count + ".");
+            System.out.println(Messages.wrongArgCount(
+                    command.getFlag(), command.getMinArg(), command.getMaxArg(), count));
             return;
         }
 
-        System.out.println("TODO: run" + command.getFlag());
+        System.out.println(Messages.todoRun(command.getFlag()));
     }
 }
