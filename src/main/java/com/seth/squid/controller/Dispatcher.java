@@ -32,7 +32,11 @@ public class Dispatcher {
             return false;
         }
 
-        System.out.println(Messages.todoRun(command.getFlag()));
+        switch (command) {
+            case VERSION -> System.out.println(Messages.version());
+            default      -> System.out.println(Messages.todoRun(command.getFlag()));
+        }
+
         return true;
     }
 }
