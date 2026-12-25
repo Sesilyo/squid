@@ -3,8 +3,15 @@
 package com.seth.squid.view;
 
 public final class Messages {
+
+    private static final String VERSION = "alpha";
+
     private Messages() {
     } // empty constructor
+
+    public static String version() {
+        return "Squid version: " + VERSION;
+    }
 
     public static String unknownCommand(String flag) {
         return "Unknown command: " + flag;
