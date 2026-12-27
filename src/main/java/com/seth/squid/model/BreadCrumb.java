@@ -4,11 +4,13 @@ package com.seth.squid.model;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
+import com.seth.squid.model.Crumbs;
+
 public class BreadCrumb {
 	private final Deque<String> crumbs = new ArrayDeque<>();
 
 	public BreadCrumb() {
-		this.crumbs.push("sqd");	// BreadCrumb initializes with Main by default
+		this.crumbs.push(Crumbs.ROOT_CRUMB);	// BreadCrumb initializes with Main by default
 	}
 
 	/*
