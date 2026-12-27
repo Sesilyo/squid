@@ -11,7 +11,7 @@ public enum Command {                                        // (flag, min arg, 
     NEW("--new", 2, 2, "tag | proj <name>", "Create a tag or project"),
     CHECK("--check", 1, 1, "time | date | datetime", "Print the current time, date, or both"),
     VERSION("--version", 0, 0, "", "Print the Squid version"),
-    COMMANDS("--commands", 0, 1, "[curr-flow]", "List commands, or the inputs valid now"),
+    COMMANDS("--commands", 0, 0, "", "List commands, or the inputs valid now"),
     CRUMBS("--crumbs", 0, 0, "", "Print the breadcrumb trail");
 
     // fields
