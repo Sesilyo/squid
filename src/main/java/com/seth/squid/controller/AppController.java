@@ -3,17 +3,19 @@ package com.seth.squid.controller;
 
 import java.util.Scanner;
 
+import com.seth.squid.model.BreadCrumb;
+import com.seth.squid.view.Messages;
 import com.seth.squid.view.InputIndicator;
 
 public class AppController {
-    private static String ESC_SEQ = ":q";
+    private static final String ESC_SEQ = ":q";
 
     // the single scanner instance for the app life-cycle
     private static final Scanner scanner = new Scanner(System.in);
 
     /*
      * Safely reads a line from standard input
-     * 
+     *
      * @return the raw line, or null at end of input or on a read error
      */
     private static String scanCL() {
@@ -37,7 +39,8 @@ public class AppController {
 
         // instantiate token parser component
         PromptScanner promptScanner = new PromptScanner();
-        Dispatcher dispatcher = new Dispatcher();
+        BreadCrumb    breadCrumb    = new BreadCrumb();
+        Dispatcher    dispatcher    = new Dispatcher(breadCrumb);
 
         // execution loop
         while (true) {
@@ -45,7 +48,7 @@ public class AppController {
             String rawInput = scanCL();
 
             if (rawInput == null || rawInput.trim().equals(ESC_SEQ)) {
-                System.out.println("Exiting Squid");
+                System.out.println(Messages.exiting());
                 break;
             }
             promptScanner.parse(rawInput).ifPresent(dispatcher::dispatch);
