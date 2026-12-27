@@ -34,15 +34,25 @@ public final class Messages {
 
 
     public static String unknownCommand(String flag) {
-        return "Unknown command: " + flag;
+        return "Unknown command: " + flag + ". Type --commands to list commands.";
     }
 
-    public static String wrongArgCount(String flag, int minArgs, int maxArgs, int got) {
-        return "'" + flag + "' expects " + describeArity(minArgs, maxArgs) + ", got " + got + ".";
+    public static String wrongArgCount(String flag, String usage, int minArgs, int maxArgs, int got) {
+        String syntax = (flag + " " + usage).trim();
+        return "'" + flag + "' expects " + describeArity(minArgs, maxArgs) + ", got " + got + ".\n"
+             + "Usage: " + syntax;
     }
 
     public static String todoRun(String flag) {
         return "TODO: run " + flag;
+    }
+
+    public static String writingHint(String control) {
+        return "Unknown control `" + control + "'. While writing: :e end, :b back, q: quit.";
+    }
+
+    public static String reviewHint() {
+        return "Type \":f\" to finish, \"b\" to keep writing.";
     }
 
     public static String exiting() {

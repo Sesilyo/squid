@@ -36,7 +36,11 @@ public class Dispatcher {
 
         if (count < command.getMinArg() || count > command.getMaxArg()) {
             System.out.println(Messages.wrongArgCount(
-                    command.getFlag(), command.getMinArg(), command.getMaxArg(), count));
+                    command.getFlag(),
+                    command.getUsage(),
+                    command.getMinArg(),
+                    command.getMaxArg(),
+                    count));
             return false;
         }
 
