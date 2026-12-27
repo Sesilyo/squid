@@ -6,28 +6,36 @@ import java.util.Deque;
 
 public class BreadCrumb {
 	private final Deque<String> crumbs = new ArrayDeque<>();
-	
+
 	public BreadCrumb() {
-		this.crumbs.push("Main");	// BreadCrumb initializes with Main by default
+		this.crumbs.push("sqd");	// BreadCrumb initializes with Main by default
 	}
-	
+
 	/*
 	 * Adds a new crumb to the bread crumb
-	 * 
+	 *
 	 * @param the name of the navigation step to add
 	 */
 	public void addCrumb(String crumb) {
 		this.crumbs.push(crumb);
 	}
-	
+
 	/*
 	 * Removes the latest crumb from the bread crumb
 	 */
 	public void removeCrumb() {
 		if (this.crumbs.size() > 1) this.crumbs.pop();	// guards the deque so "Main" will never be popped
 	}
-	
+
 	public Deque<String> getBreadCrumb() {
 		return this.crumbs;
+	}
+
+	public boolean isInFlow() {
+	    return this.crumbs.size() > 1;  // only the root crumb means no flow is active
+	}
+
+	public void reset() {
+	    while (this.crumbs.size() > 1) this.crumbs.pop();   // back to root crumb
 	}
 }
