@@ -1,37 +1,35 @@
 // [FILENAME]: PrintBreadCrumb.java
 package com.seth.squid.view;
 
-import java.util.Deque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 
 import com.seth.squid.model.BreadCrumb;
 
 public class PrintBreadCrumb {
 	final static String DELIMITER = " > ";
-	
-	public PrintBreadCrumb(BreadCrumb breadCrumb) {
-		if (breadCrumb != null) {
-			System.out.println(formatBC(breadCrumb.getBreadCrumb()));
-		}
-	}
-	
+
+	public PrintBreadCrumb() {}
+
 	/*
 	 * Formats breadcrumb deque chronologically and with delimiters into a readable UI string.
 	 * @param breadCrumb The navigation stack from the BreadCrumb model
 	 * @return A formatted path stream string
 	 */
-	private String formatBC(Deque<String> breadCrumb) {
-		if (breadCrumb == null || breadCrumb.isEmpty()) return "";
-		
-		// copy deque into a list for safe manipulation
-		ArrayList<String> reverseList = new ArrayList<>(breadCrumb);
-		
+	public static String format(BreadCrumb breadCrumb) {
+	    List<String> trail = new ArrayList<>(breadCrumb.getBreadCrumb());
+
 		// reverse the list
-		Collections.reverse(reverseList);
-		
+		Collections.reverse(trail);
+
 		// join the crumbs into a string with the delimiter
-		return String.join(DELIMITER, reverseList);
+		return String.join(DELIMITER, trail);
 	}
-	
+
+	// automatic display: only while inside a flow
+	public static void showIfInFlow(BreadCrumb breadCrumb) {
+	    if (breadCrumb.isInFlow()) System.out.println(format(breadCrumb));
+	}
+
 }
