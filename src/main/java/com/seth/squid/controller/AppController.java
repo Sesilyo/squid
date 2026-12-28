@@ -4,6 +4,7 @@ package com.seth.squid.controller;
 import java.util.Scanner;
 
 import com.seth.squid.model.BreadCrumb;
+import com.seth.squid.model.Mode;
 import com.seth.squid.view.Messages;
 import com.seth.squid.view.InputIndicator;
 
@@ -41,17 +42,51 @@ public class AppController {
         PromptScanner promptScanner = new PromptScanner();
         BreadCrumb    breadCrumb    = new BreadCrumb();
         Dispatcher    dispatcher    = new Dispatcher(breadCrumb);
+        Mode          mode          = Mode.COMMAND;
 
         // execution loop
         while (true) {
-            System.out.print(InputIndicator.MAIN_INP_INDICATOR);
-            String rawInput = scanCL();
+            System.out.print(promptFor(mode));
+            String line = scanCL();
 
-            if (rawInput == null || rawInput.trim().equals(ESC_SEQ)) {
+            // global exit
+            if (line == null || line.trim().equals(ESC_SEQ)) {
                 System.out.println(Messages.exiting());
                 break;
             }
-            promptScanner.parse(rawInput).ifPresent(dispatcher::dispatch);
+
+            mode = switch (mode) {
+                case COMMAND -> handleCommand(line, promptScanner, dispatcher);
+                case WRITING -> handleWriting(line);
+                case REVIEW  -> handleReview(line);
+            };
         }
+    }
+
+    private static Mode handleCommand(String line, PromptScanner scanner, Dispatcher dispatcher) {
+        if (line.trim().startsWith("--init")) return Mode.WRITING;  // TEMP stub; replaced by the `:s` box
+        scanner.parse(line).ifPresent(dispatcher::dispatch);
+        return Mode.COMMAND;
+    }
+
+    private static Mode handleWriting(String line) {
+        String input = line.trim();
+        if (input.equals(":e")) return Mode.REVIEW;     // TEMP: `:e` adds the draft print
+        if (input.equals(":b")) return Mode.COMMAND;    // TEMP: `:b` adds the confirmation
+        return Mode.WRITING;                                      // TEMP: text lines aren't stored yet
+    }
+
+    private static Mode handleReview(String line) {
+        String input = line.trim();
+        if (input.equals(":f")) return Mode.COMMAND;    // TEMP: `:b` adds saving
+        if (input.equals(":b")) return Mode.WRITING;
+        return Mode.REVIEW;                                       // TEMP: the hints box prints the hint
+    }
+
+    private static String promptFor(Mode mode) {
+        return switch (mode) {
+            case COMMAND, REVIEW -> InputIndicator.MAIN_INP_INDICATOR;
+            case WRITING         -> InputIndicator.CONT_INP_INDICATOR;
+        };
     }
 }
