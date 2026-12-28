@@ -2,14 +2,19 @@
 package com.seth.squid.controller;
 
 import java.util.Scanner;
+import java.util.List;
+import java.util.Optional;
 
 import com.seth.squid.model.BreadCrumb;
 import com.seth.squid.model.Mode;
+import com.seth.squid.model.ParsedInput;
+import com.seth.squid.model.Command;
 import com.seth.squid.view.Messages;
 import com.seth.squid.view.InputIndicator;
 
 public class AppController {
-    private static final String ESC_SEQ = ":q";
+    private static final String ESC_SEQ   = ":q";
+    private static final String START_SEQ = ":s";
 
     // the single scanner instance for the app life-cycle
     private static final Scanner scanner = new Scanner(System.in);
@@ -64,8 +69,37 @@ public class AppController {
     }
 
     private static Mode handleCommand(String line, PromptScanner scanner, Dispatcher dispatcher) {
-        if (line.trim().startsWith("--init")) return Mode.WRITING;  // TEMP stub; replaced by the `:s` box
-        scanner.parse(line).ifPresent(dispatcher::dispatch);
+        Optional<ParsedInput> parsed = scanner.parse(line);
+        if (parsed.isEmpty()) return Mode.COMMAND;                      // blank line
+
+        ParsedInput input = parsed.get();
+
+        if (input.flag().equals(START_SEQ)) {
+            System.out.println(Messages.startOnlyWithInit());
+            return Mode.COMMAND;
+        }
+
+        // drop a trailing ':s' from the arguments
+        List<String> args = input.args();
+        boolean startsWriting = !args.isEmpty() && args.get(args.size() - 1).equals(START_SEQ);
+        if (startsWriting) {
+            input = new ParsedInput(input.flag(), List.copyOf(args.subList(0, args.size() - 1)));
+        }
+
+        boolean isInit = input.flag().equals(Command.INIT.getFlag());
+
+        if (startsWriting && !isInit) {
+            System.out.println(Messages.startOnlyWithInit());
+            return Mode.COMMAND;
+        }
+
+        boolean ok = dispatcher.dispatch(input);
+
+        if (ok && isInit) {
+            if (startsWriting) return Mode.WRITING;
+            System.out.println(Messages.initNeedsStart(input.args().get(0)));
+        }
+
         return Mode.COMMAND;
     }
 
