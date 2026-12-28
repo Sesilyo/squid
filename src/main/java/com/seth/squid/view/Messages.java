@@ -55,6 +55,14 @@ public final class Messages {
         return "Type \":f\" to finish, \"b\" to keep writing.";
     }
 
+    public static String startOnlyWithInit() {
+        return "':s' can only follow '--init', e.g. '--init coding :s'";
+    }
+
+    public static String initNeedsStart(String name) {
+        return "Add ':s' to start writing: '--init " + name + " :s'";
+    }
+
     public static String exiting() {
         return "Exiting Squid.";
     }
