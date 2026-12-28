@@ -48,6 +48,7 @@ public class Dispatcher {
             case VERSION  -> System.out.println(Messages.version());
             case COMMANDS -> System.out.println(Messages.commands());
             case CRUMBS   -> System.out.println(PrintBreadCrumb.format(breadCrumb));
+            case INIT     -> { /* name lookup arrives with the data layer */ }
             default       -> System.out.println(Messages.todoRun(command.getFlag()));
         }
 
