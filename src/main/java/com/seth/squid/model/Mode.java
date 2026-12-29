@@ -4,5 +4,6 @@ package com.seth.squid.model;
 public enum Mode {
     COMMAND,
     WRITING,
-    REVIEW
+    REVIEW,
+    CONFIRM_DISCARD
 }

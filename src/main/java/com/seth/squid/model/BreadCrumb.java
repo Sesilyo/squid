@@ -53,6 +53,11 @@ public class BreadCrumb {
 			    addCrumb(Crumbs.LOGGING_CRUMB);
 			    addCrumb(Crumbs.REVIEW_CRUMB);
 			}
+			case CONFIRM_DISCARD -> {
+			    addCrumb(Crumbs.LOGGING_CRUMB);
+			    addCrumb(Crumbs.WRITE_CRUMB);
+			    addCrumb(Crumbs.DISCARD_CRUMB);
+			}
 		}
 	}
 
