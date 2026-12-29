@@ -11,6 +11,7 @@ import com.seth.squid.model.ParsedInput;
 import com.seth.squid.model.Command;
 import com.seth.squid.view.Messages;
 import com.seth.squid.view.InputIndicator;
+import com.seth.squid.view.PrintBreadCrumb;
 
 public class AppController {
     private static final String ESC_SEQ   = ":q";
@@ -60,11 +61,17 @@ public class AppController {
                 break;
             }
 
+            Mode previous = mode;
             mode = switch (mode) {
                 case COMMAND -> handleCommand(line, promptScanner, dispatcher);
                 case WRITING -> handleWriting(line);
                 case REVIEW  -> handleReview(line);
             };
+
+            if (mode != previous) {
+                breadCrumb.syncTo(mode);
+                PrintBreadCrumb.showIfInFlow(breadCrumb);
+            }
         }
     }
 
