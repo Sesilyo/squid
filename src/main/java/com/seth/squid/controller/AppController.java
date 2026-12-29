@@ -3,6 +3,7 @@ package com.seth.squid.controller;
 
 import java.util.Scanner;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.time.LocalDateTime;
 
@@ -68,9 +69,10 @@ public class AppController {
 
             Mode previous = mode;
             mode = switch (mode) {
-                case COMMAND -> handleCommand(line, promptScanner, dispatcher, draft);
-                case WRITING -> handleWriting(line, draft);
-                case REVIEW  -> handleReview(line, draft);
+                case COMMAND         -> handleCommand(line, promptScanner, dispatcher, draft);
+                case WRITING         -> handleWriting(line, draft);
+                case REVIEW          -> handleReview(line, draft);
+                case CONFIRM_DISCARD -> handleConfirmDiscard(line, draft);
             };
 
             if (mode != previous) {
@@ -81,8 +83,16 @@ public class AppController {
         }
     }
 
-    private static Mode handleCommand(String line, PromptScanner scanner, Dispatcher dispatcher, Draft draft) {
-        Optional<ParsedInput> parsed = scanner.parse(line);
+    private static Mode handleCommand(String line, PromptScanner promptScanner, Dispatcher dispatcher, Draft draft) {
+        String trimmed = line.trim();
+
+        if (trimmed.equals(":b")) return Mode.COMMAND;
+        if (trimmed.equals(":e") || trimmed.equals(":f")) {
+            System.out.println(Messages.controlOutsideFlow(trimmed));
+            return Mode.COMMAND;
+        }
+
+        Optional<ParsedInput> parsed = promptScanner.parse(line);
         if (parsed.isEmpty()) return Mode.COMMAND;                      // blank line
 
         ParsedInput input = parsed.get();
@@ -130,7 +140,11 @@ public class AppController {
             return Mode.REVIEW;
         }
 
-        if (input.equals(":b")) return Mode.COMMAND;
+        if (input.equals(":b")) {
+            if (draft.hasContent()) return Mode.CONFIRM_DISCARD;
+            draft.clear();
+            return Mode.COMMAND;
+        }
 
         draft.addLine(line);                                      // store the line as typed
         return Mode.WRITING;
@@ -151,10 +165,25 @@ public class AppController {
         return Mode.REVIEW;                                       // TEMP: the hints box prints the hint
     }
 
+    private static Mode handleConfirmDiscard(String line, Draft draft) {
+        String answer = line.trim().toLowerCase(Locale.ROOT);
+
+        if (answer.equals("y") || answer.equals("yes")) {
+            draft.clear();
+            return Mode.COMMAND;
+        }
+        if (answer.isEmpty() || answer.equals("n") || answer.equals("no")) {
+            return Mode.WRITING;
+        }
+        System.out.println(Messages.discardHint());
+        return Mode.CONFIRM_DISCARD;
+    }
+
     private static String promptFor(Mode mode) {
         return switch (mode) {
-            case COMMAND, REVIEW -> InputIndicator.MAIN_INP_INDICATOR;
-            case WRITING         -> InputIndicator.CONT_INP_INDICATOR;
+            case COMMAND, REVIEW         -> InputIndicator.MAIN_INP_INDICATOR;
+            case WRITING                 -> InputIndicator.CONT_INP_INDICATOR;
+            case CONFIRM_DISCARD         -> InputIndicator.CFRM_INP_INDICATOR;
         };
     }
 
