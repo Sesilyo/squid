@@ -51,8 +51,16 @@ public final class Messages {
         return "Unknown control `" + control + "'. While writing: :e end, :b back, q: quit.";
     }
 
+    public static String nothingWritten() {
+        return "Nothing written yet. Type some text, then ':e'";
+    }
+
     public static String reviewHint() {
         return "Type \":f\" to finish, \"b\" to keep writing.";
+    }
+
+    public static String todoSave(String owner, String date, String time) {
+        return "TODO: save under " + owner + " at " + date + " " + time;
     }
 
     public static String startOnlyWithInit() {
@@ -62,6 +70,8 @@ public final class Messages {
     public static String initNeedsStart(String name) {
         return "Add ':s' to start writing: '--init " + name + " :s'";
     }
+
+
 
     public static String exiting() {
         return "Exiting Squid.";
