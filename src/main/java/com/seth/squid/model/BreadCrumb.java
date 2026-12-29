@@ -40,4 +40,20 @@ public class BreadCrumb {
 	public void reset() {
 	    while (this.crumbs.size() > 1) this.crumbs.pop();   // back to root crumb
 	}
+
+	public void syncTo(Mode mode) {
+	    reset();                // back to the root crumb
+		switch (mode) {
+		    case COMMAND -> { } // root only
+			case WRITING -> {
+			    addCrumb(Crumbs.LOGGING_CRUMB);
+				addCrumb(Crumbs.WRITE_CRUMB);
+			}
+			case REVIEW -> {
+			    addCrumb(Crumbs.LOGGING_CRUMB);
+			    addCrumb(Crumbs.REVIEW_CRUMB);
+			}
+		}
+	}
+
 }
