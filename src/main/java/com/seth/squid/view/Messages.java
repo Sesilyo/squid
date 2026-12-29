@@ -59,6 +59,10 @@ public final class Messages {
         return "Type \":f\" to finish, \"b\" to keep writing.";
     }
 
+    public static String discardHint() {
+        return "Type y to discard the draft, or n to keep writing.";
+    }
+
     public static String todoSave(String owner, String date, String time) {
         return "TODO: save under " + owner + " at " + date + " " + time;
     }
@@ -71,7 +75,9 @@ public final class Messages {
         return "Add ':s' to start writing: '--init " + name + " :s'";
     }
 
-
+    public static String controlOutsideFlow(String control) {
+        return "'" + control + "' only works inside a flow. Start one with '--init <name>' :s";
+    }
 
     public static String exiting() {
         return "Exiting Squid.";
