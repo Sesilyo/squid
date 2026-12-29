@@ -4,14 +4,18 @@ package com.seth.squid.controller;
 import java.util.Scanner;
 import java.util.List;
 import java.util.Optional;
+import java.time.LocalDateTime;
 
 import com.seth.squid.model.BreadCrumb;
 import com.seth.squid.model.Mode;
 import com.seth.squid.model.ParsedInput;
 import com.seth.squid.model.Command;
+import com.seth.squid.model.Draft;
+import com.seth.squid.util.TimeUtils;
 import com.seth.squid.view.Messages;
 import com.seth.squid.view.InputIndicator;
 import com.seth.squid.view.PrintBreadCrumb;
+import com.seth.squid.view.PrintLog;
 
 public class AppController {
     private static final String ESC_SEQ   = ":q";
@@ -49,6 +53,7 @@ public class AppController {
         BreadCrumb    breadCrumb    = new BreadCrumb();
         Dispatcher    dispatcher    = new Dispatcher(breadCrumb);
         Mode          mode          = Mode.COMMAND;
+        Draft         draft         = new Draft();
 
         // execution loop
         while (true) {
@@ -63,19 +68,20 @@ public class AppController {
 
             Mode previous = mode;
             mode = switch (mode) {
-                case COMMAND -> handleCommand(line, promptScanner, dispatcher);
-                case WRITING -> handleWriting(line);
-                case REVIEW  -> handleReview(line);
+                case COMMAND -> handleCommand(line, promptScanner, dispatcher, draft);
+                case WRITING -> handleWriting(line, draft);
+                case REVIEW  -> handleReview(line, draft);
             };
 
             if (mode != previous) {
                 breadCrumb.syncTo(mode);
                 PrintBreadCrumb.showIfInFlow(breadCrumb);
+                showEntry(mode, draft);
             }
         }
     }
 
-    private static Mode handleCommand(String line, PromptScanner scanner, Dispatcher dispatcher) {
+    private static Mode handleCommand(String line, PromptScanner scanner, Dispatcher dispatcher, Draft draft) {
         Optional<ParsedInput> parsed = scanner.parse(line);
         if (parsed.isEmpty()) return Mode.COMMAND;                      // blank line
 
@@ -103,24 +109,45 @@ public class AppController {
         boolean ok = dispatcher.dispatch(input);
 
         if (ok && isInit) {
-            if (startsWriting) return Mode.WRITING;
+            if (startsWriting) {
+                draft.start(input.args().get(0));
+                return Mode.WRITING;
+            }
             System.out.println(Messages.initNeedsStart(input.args().get(0)));
         }
 
         return Mode.COMMAND;
     }
 
-    private static Mode handleWriting(String line) {
+    private static Mode handleWriting(String line, Draft draft) {
         String input = line.trim();
-        if (input.equals(":e")) return Mode.REVIEW;     // TEMP: `:e` adds the draft print
-        if (input.equals(":b")) return Mode.COMMAND;    // TEMP: `:b` adds the confirmation
-        return Mode.WRITING;                                      // TEMP: text lines aren't stored yet
+
+        if (input.equals(":e")) {
+            if (!draft.hasContent()) {
+                System.out.println(Messages.nothingWritten());
+                return Mode.WRITING;
+            }
+            return Mode.REVIEW;
+        }
+
+        if (input.equals(":b")) return Mode.COMMAND;
+
+        draft.addLine(line);                                      // store the line as typed
+        return Mode.WRITING;
     }
 
-    private static Mode handleReview(String line) {
+    private static Mode handleReview(String line, Draft draft) {
         String input = line.trim();
-        if (input.equals(":f")) return Mode.COMMAND;    // TEMP: `:b` adds saving
+        if (input.equals(":f")) {
+            LocalDateTime stamp = TimeUtils.now();  // taken once, at :f
+            System.out.println(Messages.todoSave(
+                draft.getOwner(), TimeUtils.date(stamp), TimeUtils.time(stamp)));
+            draft.clear();                          // TEMP: logDAO.insertLog(...)
+            return Mode.COMMAND;
+        }
         if (input.equals(":b")) return Mode.WRITING;
+
+        System.out.println(Messages.reviewHint());             // anything else: show the valid inputs
         return Mode.REVIEW;                                       // TEMP: the hints box prints the hint
     }
 
@@ -129,5 +156,12 @@ public class AppController {
             case COMMAND, REVIEW -> InputIndicator.MAIN_INP_INDICATOR;
             case WRITING         -> InputIndicator.CONT_INP_INDICATOR;
         };
+    }
+
+    private static void showEntry(Mode mode, Draft draft) {
+        if (mode == Mode.REVIEW) {
+            System.out.println(PrintLog.formatDraft(draft.getOwner(), draft.text()));
+            System.out.println(Messages.reviewHint());
+        }
     }
 }
