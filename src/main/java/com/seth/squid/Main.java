@@ -2,6 +2,8 @@
 package com.seth.squid;
 
 import com.seth.squid.controller.AppController;
+import com.seth.squid.dao.Database;
+
 
 public class Main {
 
@@ -19,6 +21,12 @@ public class Main {
 	 */
 	private static void run() {
 		System.out.println("Running Squid");
+		try {
+		    Database.init();
+		} catch (IllegalStateException e) {
+		    System.err.println(e.getMessage());
+			return;
+		}
 		AppController.run();
 	}
 }
