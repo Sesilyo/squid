@@ -9,7 +9,6 @@ public enum Command {                                        // (flag, min arg, 
     INIT("--init", 1, 1, "<tag or project> :s", "Start writing a log"),
     SHOW("--show", 1, 3, "tags | projs | logs [<tag or project> [<n>]]", "List tags or projects, or print logs"),
     NEW("--new", 2, 2, "tag | proj <name>", "Create a tag or project"),
-    CHECK("--check", 1, 1, "time | date | datetime", "Print the current time, date, or both"),
     VERSION("--version", 0, 0, "", "Print the Squid version"),
     COMMANDS("--commands", 0, 0, "", "List commands, or the inputs valid now"),
     CRUMBS("--crumbs", 0, 0, "", "Print the breadcrumb trail");
