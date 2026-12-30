@@ -4,3 +4,5 @@ target/
 .settings/
 *.class
 *.jar
+lib/
+data/
