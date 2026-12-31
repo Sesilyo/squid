@@ -56,7 +56,7 @@ public final class Messages {
     }
 
     public static String reviewHint() {
-        return "Type \":f\" to finish, \"b\" to keep writing.";
+        return "Type \":f\" to finish, \":b\" to keep writing.";
     }
 
     public static String discardHint() {
