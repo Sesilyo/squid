@@ -23,14 +23,19 @@ public class AppController {
     private static final String START_SEQ = ":s";
 
     // the single scanner instance for the app life-cycle
-    private static final Scanner scanner = new Scanner(System.in);
+    private final Scanner       scanner = new Scanner(System.in);
+    private final PromptScanner promptScanner = new PromptScanner();
+    private final BreadCrumb    breadCrumb    = new BreadCrumb();
+    private final Dispatcher    dispatcher    = new Dispatcher(breadCrumb);
+    private final Mode          mode          = Mode.COMMAND;
+    private final Draft         draft         = new Draft();
 
     /*
      * Safely reads a line from standard input
      *
      * @return the raw line, or null at end of input or on a read error
      */
-    private static String scanCL() {
+    private String scanCL() {
         try {
             if (scanner.hasNextLine()) {
                 return scanner.nextLine();
@@ -46,15 +51,8 @@ public class AppController {
      * Akin to Main.java's main() function.
      *
      */
-    public static void run() {
-        System.out.println("AppController running");
-
-        // instantiate token parser component
-        PromptScanner promptScanner = new PromptScanner();
-        BreadCrumb    breadCrumb    = new BreadCrumb();
-        Dispatcher    dispatcher    = new Dispatcher(breadCrumb);
-        Mode          mode          = Mode.COMMAND;
-        Draft         draft         = new Draft();
+    public void run() {
+        Mode mode = Mode.COMMAND;
 
         // execution loop
         while (true) {
@@ -83,7 +81,7 @@ public class AppController {
         }
     }
 
-    private static Mode handleCommand(String line, PromptScanner promptScanner, Dispatcher dispatcher, Draft draft) {
+    private Mode handleCommand(String line, PromptScanner promptScanner, Dispatcher dispatcher, Draft draft) {
         String trimmed = line.trim();
 
         if (trimmed.equals(":b")) return Mode.COMMAND;
@@ -129,7 +127,7 @@ public class AppController {
         return Mode.COMMAND;
     }
 
-    private static Mode handleWriting(String line, Draft draft) {
+    private Mode handleWriting(String line, Draft draft) {
         String input = line.trim();
 
         if (input.equals(":e")) {
@@ -150,7 +148,7 @@ public class AppController {
         return Mode.WRITING;
     }
 
-    private static Mode handleReview(String line, Draft draft) {
+    private Mode handleReview(String line, Draft draft) {
         String input = line.trim();
         if (input.equals(":f")) {
             LocalDateTime stamp = TimeUtils.now();  // taken once, at :f
@@ -165,7 +163,7 @@ public class AppController {
         return Mode.REVIEW;                                       // TEMP: the hints box prints the hint
     }
 
-    private static Mode handleConfirmDiscard(String line, Draft draft) {
+    private Mode handleConfirmDiscard(String line, Draft draft) {
         String answer = line.trim().toLowerCase(Locale.ROOT);
 
         if (answer.equals("y") || answer.equals("yes")) {
@@ -187,7 +185,7 @@ public class AppController {
         };
     }
 
-    private static void showEntry(Mode mode, Draft draft) {
+    private void showEntry(Mode mode, Draft draft) {
         if (mode == Mode.REVIEW) {
             System.out.println(PrintLog.formatDraft(draft.getOwner(), draft.text()));
             System.out.println(Messages.reviewHint());

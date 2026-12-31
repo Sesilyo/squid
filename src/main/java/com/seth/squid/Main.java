@@ -20,13 +20,12 @@ public class Main {
 	 *
 	 */
 	private static void run() {
-		System.out.println("Running Squid");
 		try {
 		    Database.init();
 		} catch (IllegalStateException e) {
 		    System.err.println(e.getMessage());
 			return;
 		}
-		AppController.run();
+		new AppController().run();
 	}
 }
