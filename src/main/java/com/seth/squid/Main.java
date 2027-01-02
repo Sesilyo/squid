@@ -1,7 +1,12 @@
 // [FILENAME]: Main.java
 package com.seth.squid;
 
+import java.sql.SQLException;
+import java.util.Optional;
+
+import com.seth.squid.dao.LogDAO;
 import com.seth.squid.controller.AppController;
+import com.seth.squid.model.OwnerRef;
 import com.seth.squid.dao.Database;
 
 
@@ -26,6 +31,6 @@ public class Main {
 		    System.err.println(e.getMessage());
 			return;
 		}
-		new AppController().run();
+		new AppController(new LogDAO()).run();
 	}
 }

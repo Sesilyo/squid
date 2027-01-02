@@ -79,6 +79,19 @@ public final class Messages {
         return "'" + control + "' only works inside a flow. Start one with '--init <name>' :s";
     }
 
+    public static String saved(String owner, String date, String time) {
+        return "Saved under " + owner + " at " + date + " " + time + ".";
+    }
+
+    public static String saveFailed(String reason) {
+        return "Could not save the log: " + reason + "\n"
+             + "Your draft is kept. Type ':f' to retry, or ':b' to keep writing.";
+    }
+
+    public static String needsPrefix(String name) {
+        return "'" + name + "' needs a prefix: t_" + name + " (tag) or p_" + name + " (project).";
+    }
+
     public static String exiting() {
         return "Exiting Squid.";
     }

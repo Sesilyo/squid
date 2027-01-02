@@ -5,10 +5,13 @@ import java.util.Scanner;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.sql.SQLException;
 import java.time.LocalDateTime;
 
+import com.seth.squid.dao.LogDAO;
 import com.seth.squid.model.BreadCrumb;
 import com.seth.squid.model.Mode;
+import com.seth.squid.model.OwnerRef;
 import com.seth.squid.model.ParsedInput;
 import com.seth.squid.model.Command;
 import com.seth.squid.model.Draft;
@@ -27,8 +30,12 @@ public class AppController {
     private final PromptScanner promptScanner = new PromptScanner();
     private final BreadCrumb    breadCrumb    = new BreadCrumb();
     private final Dispatcher    dispatcher    = new Dispatcher(breadCrumb);
-    private final Mode          mode          = Mode.COMMAND;
     private final Draft         draft         = new Draft();
+    private final LogDAO        logDAO;
+
+    public AppController(LogDAO logDAO) {
+        this.logDAO = logDAO;
+    }
 
     /*
      * Safely reads a line from standard input
@@ -117,11 +124,18 @@ public class AppController {
         boolean ok = dispatcher.dispatch(input);
 
         if (ok && isInit) {
+            String token = input.args().get(0);
+
             if (startsWriting) {
-                draft.start(input.args().get(0));
+                Optional<OwnerRef> owner = OwnerRef.parse(token);
+                if (owner.isEmpty()) {
+                    System.out.println(Messages.needsPrefix(token));
+                    return Mode.COMMAND;
+                }
+                draft.start(owner.get());
                 return Mode.WRITING;
             }
-            System.out.println(Messages.initNeedsStart(input.args().get(0)));
+            System.out.println(Messages.initNeedsStart(token));
         }
 
         return Mode.COMMAND;
@@ -150,17 +164,27 @@ public class AppController {
 
     private Mode handleReview(String line, Draft draft) {
         String input = line.trim();
+
         if (input.equals(":f")) {
             LocalDateTime stamp = TimeUtils.now();  // taken once, at :f
-            System.out.println(Messages.todoSave(
-                draft.getOwner(), TimeUtils.date(stamp), TimeUtils.time(stamp)));
-            draft.clear();                          // TEMP: logDAO.insertLog(...)
+            String date  = TimeUtils.date(stamp);
+            String time  = TimeUtils.time(stamp);
+
+            try {
+                logDAO.insertLog(draft.getOwner(), draft.text(), date, time);
+            } catch (SQLException e) {
+                System.out.println(Messages.saveFailed(e.getMessage()));
+                return Mode.REVIEW;
+            }
+            System.out.println(Messages.saved(draft.getOwner().display(), date, time));             // anything else: show the valid inputs
+            draft.clear();
             return Mode.COMMAND;
         }
+
         if (input.equals(":b")) return Mode.WRITING;
 
-        System.out.println(Messages.reviewHint());             // anything else: show the valid inputs
-        return Mode.REVIEW;                                       // TEMP: the hints box prints the hint
+        System.out.println(Messages.reviewHint());
+        return Mode.REVIEW;
     }
 
     private Mode handleConfirmDiscard(String line, Draft draft) {
@@ -187,7 +211,7 @@ public class AppController {
 
     private void showEntry(Mode mode, Draft draft) {
         if (mode == Mode.REVIEW) {
-            System.out.println(PrintLog.formatDraft(draft.getOwner(), draft.text()));
+            System.out.println(PrintLog.formatDraft(draft.getOwner().display(), draft.text()));
             System.out.println(Messages.reviewHint());
         }
     }
